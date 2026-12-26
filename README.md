@@ -244,7 +244,7 @@ when the player closes.
 | Package | What it is |
 |---|---|
 | [`astraplay`](https://pub.dev/packages/astraplay) | TV player controls (this package) |
-| [`astraplay_webos`](https://pub.dev/packages/astraplay_webos) | `video_player` backend for LG webOS TVs |
+| [`astraplay_webos`](https://github.com/astraplay-dev/astraplay_webos) | `video_player` backend for LG webOS TVs |
 | [`astraplay_vast`](https://pub.dev/packages/astraplay_vast) | VAST and VMAP ads in pure Dart |
 
 ## Contributing
