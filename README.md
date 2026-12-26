@@ -1,3 +1,5 @@
+<img src="https://raw.githubusercontent.com/astraplay-dev/astraplay/assets/0.1.0/logo.png" width="240" alt="AstraPlay">
+
 # astraplay
 
 Player controls for Flutter TV apps, driven by a TV remote: a widget that you
