@@ -1,0 +1,38 @@
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+jobs:
+  dart:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          # Pinned to the release line the package is developed and tested
+          # with. The package's minimum is Flutter 3.44 (Dart 3.12).
+          flutter-version: 3.47.x
+      - run: flutter pub get
+      - run: dart format --output=none --set-exit-if-changed .
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test
+        working-directory: example
+      - run: dart pub publish --dry-run
+  minimum:
+    # The oldest Flutter that pubspec.yaml allows. Formatting is left out, as it
+    # differs between Dart versions.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.x
+      - run: flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - run: flutter test
+        working-directory: example

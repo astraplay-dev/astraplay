@@ -1,0 +1,33 @@
+name: astraplay
+description: Remote-ready player controls for Flutter TV apps. D-pad and Magic Remote input, Back handling, progress bar and seek thumbnails for video_player.
+version: 0.1.0
+repository: https://github.com/astraplay-dev/astraplay
+issue_tracker: https://github.com/astraplay-dev/astraplay/issues
+topics: [tv, video, player, controls, remote]
+screenshots:
+  - description: Control bar with progress, rewind, play and forward buttons over a paused film.
+    path: screenshots/controls.jpg
+  - description: Settings menu with quality, audio and subtitle sections beside the film.
+    path: screenshots/settings_menu.jpg
+  - description: Preview picture of the seek target above the progress bar.
+    path: screenshots/seek_previews.jpg
+  - description: Countdown button for the next episode, with a cross to cancel it.
+    path: screenshots/next_up.jpg
+  - description: Ad controls with ad number, time left, a Learn more button and the time until the ad can be skipped.
+    path: screenshots/ad_controls.jpg
+
+environment:
+  sdk: ">=3.12.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  http: ^1.7.0
+  video_player: ^2.14.0
+
+dev_dependencies:
+  fake_async: ^1.3.0
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
