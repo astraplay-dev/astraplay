@@ -1,6 +1,7 @@
 import 'dart:ui' as ui;
 
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
@@ -101,7 +102,7 @@ void main() {
 
   /// Where on the screen the progress bar draws [seconds] of two minutes.
   double xOf(WidgetTester t, int seconds) {
-    final Rect bar = t.getRect(find.byType(LinearProgressIndicator));
+    final Rect bar = t.getRect(find.byType(PlayerProgress));
     return bar.left + bar.width * seconds / 120;
   }
 
@@ -150,7 +151,7 @@ void main() {
     expect(t.getCenter(preview).dx, moreOrLessEquals(xOf(t, 50)));
     expect(
       t.getRect(preview).bottom,
-      lessThanOrEqualTo(t.getRect(find.byType(LinearProgressIndicator)).top),
+      lessThanOrEqualTo(t.getRect(find.byType(PlayerProgress)).top),
     );
   });
 
@@ -171,7 +172,7 @@ void main() {
   testWidgets('the preview stays inside the margins of the bar', (t) async {
     await pump(t, position: const Duration(seconds: 10));
     await left(t);
-    final Rect progress = t.getRect(find.byType(LinearProgressIndicator));
+    final Rect progress = t.getRect(find.byType(PlayerProgress));
     expect(progress.left, greaterThan(0));
     expect(t.getRect(preview).left, progress.left);
     for (int i = 0; i < 12; i++) {
@@ -261,7 +262,7 @@ void main() {
   });
 
   group('the preview fits the player', () {
-    final Finder progressBar = find.byType(LinearProgressIndicator);
+    final Finder progressBar = find.byType(PlayerProgress);
 
     /// A track of one tile, [width] by [height], for the whole video.
     ThumbnailTrack tiles(int width, int height) => ThumbnailTrack.parse(

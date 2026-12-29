@@ -1,4 +1,4 @@
-# Labels and right-to-left locales
+# Labels, font and right-to-left locales
 
 ## Labels
 
@@ -46,6 +46,18 @@ Every text is a `String`:
 | `skipAd` | `Skip ad` | The button that skips an ad |
 | `learnMore` | `Learn more` | The button to know more about what an ad shows |
 | `loading` | `Loading` | The spinner while an ad loads, for screen readers |
+
+## Font
+
+The texts have the font of the text around the player. Inside a `Scaffold` that is
+the font of your theme. Without one, put your font around the controls:
+
+```dart
+DefaultTextStyle(
+  style: const TextStyle(fontFamily: 'MyFont'),
+  child: TvPlayerControls(handle: handle, child: video),
+);
+```
 
 ## Right-to-left locales
 

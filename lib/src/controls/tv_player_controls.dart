@@ -1,9 +1,10 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
+import '../look/player_text.dart';
 import '../menu/player_menu.dart';
 import '../thumbnails/seek_thumbnail.dart';
 import '../thumbnails/thumbnail_track.dart';
@@ -472,10 +473,7 @@ class _TvPlayerControlsState extends State<TvPlayerControls>
               RepaintBoundary(child: widget.child),
               if (_visible || widget.overlays.isNotEmpty)
                 RepaintBoundary(
-                  child: Material(
-                    type: MaterialType.transparency,
-                    child: LayoutBuilder(builder: _layer),
-                  ),
+                  child: PlainText(child: LayoutBuilder(builder: _layer)),
                 ),
               if (_menuOpen)
                 RepaintBoundary(

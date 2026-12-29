@@ -1,4 +1,5 @@
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/look/player_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -89,7 +90,7 @@ void main() {
   /// The label in the row with the focus marker.
   String focused(WidgetTester t) {
     final Finder row = find.ancestor(
-      of: find.byIcon(Icons.chevron_right),
+      of: findIcon(PlayerIconShape.chevron),
       matching: find.byType(Row),
     );
     expect(row, findsOneWidget);
@@ -100,7 +101,7 @@ void main() {
 
   /// The labels with a check mark.
   List<String> checked(WidgetTester t) => <String>[
-    for (final Element e in find.byIcon(Icons.check).evaluate())
+    for (final Element e in findIcon(PlayerIconShape.check).evaluate())
       t
           .widget<Text>(
             find.descendant(
@@ -544,12 +545,24 @@ void main() {
       final bool ltr = direction == TextDirection.ltr;
       final double middle = t.getCenter(find.byType(TvPlayerMenu)).dx;
       final double label = t.getCenter(find.text('1x')).dx;
-      final double arrow = t.getCenter(find.byIcon(Icons.chevron_right)).dx;
-      final double check = t.getCenter(find.byIcon(Icons.check).first).dx;
+      final double arrow = t.getCenter(findIcon(PlayerIconShape.chevron)).dx;
+      final double check = t
+          .getCenter(findIcon(PlayerIconShape.check).first)
+          .dx;
       expect(label, ltr ? greaterThan(middle) : lessThan(middle));
       expect(arrow, ltr ? lessThan(label) : greaterThan(label));
       expect(check, ltr ? greaterThan(label) : lessThan(label));
-      expect(Icons.chevron_right.matchTextDirection, isTrue);
+      expect(
+        find.descendant(
+          of: findIcon(PlayerIconShape.chevron),
+          matching: find.byType(CustomPaint),
+        ),
+        ltr
+            ? isNot(paints..translate(x: 24.0, y: 0.0))
+            : (paints
+                ..translate(x: 24.0, y: 0.0)
+                ..scale(x: -1.0, y: 1.0)),
+      );
 
       await press(t, next);
       expect(focused(t), 'Hindi'); // the selected option there
@@ -878,7 +891,7 @@ void main() {
       await press(t, right);
       expect(t.takeException(), isNull);
       expect(
-        t.getRect(find.byIcon(Icons.chevron_right)).bottom,
+        t.getRect(findIcon(PlayerIconShape.chevron)).bottom,
         lessThanOrEqualTo(size.height),
       );
     });

@@ -1,6 +1,6 @@
 name: astraplay
 description: Remote-ready player controls for Flutter TV apps. D-pad and Magic Remote input, Back handling, progress bar and seek thumbnails for video_player.
-version: 0.1.0
+version: 0.1.1
 repository: https://github.com/astraplay-dev/astraplay
 issue_tracker: https://github.com/astraplay-dev/astraplay/issues
 topics: [tv, video, player, controls, remote]

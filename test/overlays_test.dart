@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/look/player_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -1362,9 +1363,9 @@ void main() {
       await t.pump();
       expect(focusName(), 'TvSkipButton');
       expect(inkOf(t, skip), Colors.black);
-      expect(inkOf(t, find.byIcon(Icons.skip_next)), Colors.black);
+      expect(inkOf(t, findIcon(PlayerIconShape.next)), Colors.black);
       expect(inkOf(t, title), Colors.white);
-      expect(inkOf(t, find.byIcon(Icons.close)), Colors.white);
+      expect(inkOf(t, findIcon(PlayerIconShape.close)), Colors.white);
     });
   }
 
@@ -1390,7 +1391,7 @@ void main() {
       await pump(t, direction: direction);
       await at(t, 20);
       final double middle = t.getCenter(find.byType(TvPlayerControls)).dx;
-      final double icon = t.getCenter(find.byIcon(Icons.skip_next)).dx;
+      final double icon = t.getCenter(findIcon(PlayerIconShape.next)).dx;
       final double text = t.getCenter(skip).dx;
       if (direction == TextDirection.ltr) {
         expect(text, greaterThan(middle));
@@ -1455,7 +1456,7 @@ void main() {
       await press(t, up);
       expect(t.takeException(), isNull);
       final Rect box = t.getRect(skip);
-      final Rect cross = t.getRect(find.byIcon(Icons.close));
+      final Rect cross = t.getRect(findIcon(PlayerIconShape.close));
       expect(box.top, greaterThanOrEqualTo(0));
       expect(cross.right, lessThanOrEqualTo(size.width));
       expect(cross.bottom, lessThanOrEqualTo(t.getRect(find.byKey(bar)).top));

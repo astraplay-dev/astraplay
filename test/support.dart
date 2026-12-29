@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/look/player_icon.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -185,18 +186,23 @@ bool ringOnPlay(WidgetTester t) {
   return (ring.shape as CircleBorder).side.style != BorderStyle.none;
 }
 
-/// The colour [text], or an icon, is drawn in.
-Color? inkOf(WidgetTester t, Finder text) => t
-    .widget<RichText>(
-      find.descendant(
-        of: text,
-        matching: find.byType(RichText),
-        matchRoot: true,
-      ),
-    )
-    .text
-    .style!
-    .color;
+/// The colour that [text], a text or an icon, is drawn in.
+Color? inkOf(WidgetTester t, Finder text) {
+  if (t.widget(text) case PlayerIcon(:final Color? color)) {
+    return color ?? IconTheme.of(t.element(text)).color;
+  }
+  return t
+      .widget<RichText>(
+        find.descendant(
+          of: text,
+          matching: find.byType(RichText),
+          matchRoot: true,
+        ),
+      )
+      .text
+      .style!
+      .color;
+}
 
 /// Presses [key], sends [repeats] repeats and lets go.
 Future<void> hold(
@@ -253,3 +259,9 @@ Future<List<String>> logged(Future<void> Function() body) async {
   }
   return logs;
 }
+
+/// The icons with [shape].
+Finder findIcon(PlayerIconShape shape) => find.byWidgetPredicate(
+  (Widget w) => w is PlayerIcon && w.shape == shape,
+  description: 'icon ${shape.name}',
+);

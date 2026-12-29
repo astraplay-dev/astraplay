@@ -1,6 +1,9 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 
-import '../controls/player_focus.dart';
+import '../look/player_text.dart';
+
+const Color _black = Color(0xFF000000);
+const Color _white = Color(0xFFFFFFFF);
 
 /// The look of the overlays: a dark pill that, with focus, turns white inside
 /// a white ring. A dark edge around the ring keeps it visible over a white
@@ -26,7 +29,7 @@ class OverlayPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final Color ink = focused ? Colors.black : Colors.white;
+    final Color ink = focused ? _black : _white;
     final TextStyle style = tvTextStyle(context, color: ink);
     return Semantics(
       container: true,
@@ -40,10 +43,10 @@ class OverlayPill extends StatelessWidget {
           margin: const EdgeInsets.all(4),
           padding: const EdgeInsets.all(3),
           decoration: BoxDecoration(
-            color: focused ? Colors.black : null,
+            color: focused ? _black : null,
             border: Border.all(
               width: 4,
-              color: focused ? Colors.white : Colors.transparent,
+              color: focused ? _white : const Color(0x00000000),
             ),
             borderRadius: BorderRadius.circular(14),
             // The dark edge. It fills the margin.
@@ -55,7 +58,7 @@ class OverlayPill extends StatelessWidget {
             constraints: BoxConstraints(maxWidth: style.fontSize! * 20),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
             decoration: BoxDecoration(
-              color: focused ? Colors.white : const Color(0xE6181818),
+              color: focused ? _white : const Color(0xE6181818),
               borderRadius: BorderRadius.circular(8),
             ),
             child: DefaultTextStyle(

@@ -1,4 +1,5 @@
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -108,9 +109,7 @@ void main() {
         debugOnProfilePaint = null;
       }
       expect(counts(), before);
-      final RenderObject progress = t.renderObject(
-        find.byType(LinearProgressIndicator),
-      );
+      final RenderObject progress = t.renderObject(find.byType(PlayerProgress));
       bool within(RenderObject? r, RenderObject ancestor) {
         while (r != null && r != ancestor) {
           r = r.parent;
