@@ -1,13 +1,17 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../controls/controls_bar.dart';
 import '../controls/held_keys.dart';
 import '../controls/player_focus.dart';
 import '../controls/player_labels.dart';
+import '../look/player_icon.dart';
+import '../look/player_text.dart';
+import '../look/round_button.dart';
+import '../look/spinner.dart';
 import '../overlays/overlay_pill.dart';
 
 /// Controls for a TV remote while an ad plays, to show in place of
@@ -322,8 +326,7 @@ class _TvAdControlsState extends State<TvAdControls> {
         Align(
           alignment: Alignment.bottomCenter,
           child: RepaintBoundary(
-            child: Material(
-              type: MaterialType.transparency,
+            child: PlainText(
               child: LayoutBuilder(
                 builder: (BuildContext context, BoxConstraints box) =>
                     ListenableBuilder(
@@ -415,12 +418,12 @@ class _TvAdControlsState extends State<TvAdControls> {
           key: const ValueKey<String>('tv-ad-playpause'),
           shown: focused,
           child: ExcludeFocus(
-            child: IconButton(
-              iconSize: math.max(24, side),
-              color: Colors.white,
-              hoverColor: Colors.white24,
-              icon: Icon(widget.paused ? Icons.play_arrow : Icons.pause),
-              onPressed: onTap,
+            child: RoundButton(
+              size: math.max(24, side),
+              icon: PlayerIcon(
+                widget.paused ? PlayerIconShape.play : PlayerIconShape.pause,
+              ),
+              onTap: onTap,
             ),
           ),
         ),
@@ -431,7 +434,10 @@ class _TvAdControlsState extends State<TvAdControls> {
   /// Which ad this is, and the time left.
   Widget _info(BuildContext context, Duration duration) {
     final TvPlayerLabels labels = widget.labels;
-    final TextStyle style = tvTextStyle(context, color: Colors.white);
+    final TextStyle style = tvTextStyle(
+      context,
+      color: const Color(0xFFFFFFFF),
+    );
     final Duration left = duration - widget.position;
     final String time = formatTime(Duration(seconds: _seconds(left)));
     return Row(
@@ -455,11 +461,7 @@ class _TvAdControlsState extends State<TvAdControls> {
         if (widget.loading)
           SizedBox.square(
             dimension: style.fontSize,
-            child: CircularProgressIndicator(
-              strokeWidth: 3,
-              color: Colors.white,
-              semanticsLabel: labels.loading,
-            ),
+            child: Spinner(label: labels.loading),
           ),
       ],
     );
@@ -472,9 +474,9 @@ class _TvAdControlsState extends State<TvAdControls> {
       mainAxisSize: MainAxisSize.min,
       children: <Widget>[
         if (widget.onLearnMore != null)
-          _button(_Control.learnMore, labels.learnMore, Icons.info_outline),
+          _button(_Control.learnMore, labels.learnMore, PlayerIconShape.info),
         if (_canSkip(widget))
-          _button(_Control.skip, labels.skipAd, Icons.skip_next)
+          _button(_Control.skip, labels.skipAd, PlayerIconShape.next)
         else if (skipIn != null)
           OverlayPill(
             focused: false,
@@ -488,22 +490,23 @@ class _TvAdControlsState extends State<TvAdControls> {
     );
   }
 
-  Widget _button(_Control control, String label, IconData icon) => _hover(
-    control,
-    OverlayPill(
-      key: ValueKey<String>(
-        control == _Control.skip ? 'tv-ad-skip' : 'tv-ad-learn-more',
-      ),
-      focused: _hasOk(control),
-      onTap: () => _use(control),
-      children: <Widget>[
-        Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+  Widget _button(_Control control, String label, PlayerIconShape icon) =>
+      _hover(
+        control,
+        OverlayPill(
+          key: ValueKey<String>(
+            control == _Control.skip ? 'tv-ad-skip' : 'tv-ad-learn-more',
+          ),
+          focused: _hasOk(control),
+          onTap: () => _use(control),
+          children: <Widget>[
+            Flexible(
+              child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis),
+            ),
+            PlayerIcon(icon),
+          ],
         ),
-        Icon(icon),
-      ],
-    ),
-  );
+      );
 
   /// [time] in seconds, rounded up, so that a countdown ends as it reaches 0.
   static int _seconds(Duration time) =>

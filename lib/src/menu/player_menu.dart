@@ -1,12 +1,16 @@
 import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../controls/player_focus.dart';
 import '../controls/player_labels.dart';
 import '../controls/run_logged.dart';
+import '../look/player_icon.dart';
+import '../look/player_text.dart';
+
+const Color _white = Color(0xFFFFFFFF);
 
 /// One choice in a [PlayerMenuSection], such as "1080p" or "English".
 class PlayerMenuOption {
@@ -269,7 +273,7 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
   );
 
   Widget _list(BuildContext context, bool focused, double padding) {
-    final TextStyle style = tvTextStyle(context, color: Colors.white);
+    final TextStyle style = tvTextStyle(context, color: _white);
     return SingleChildScrollView(
       controller: _scroll,
       padding: EdgeInsets.all(padding),
@@ -285,7 +289,7 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
                   child: Text(
                     _items[i].section.title,
                     style: style.copyWith(
-                      color: Colors.white70,
+                      color: const Color(0xB3FFFFFF),
                       fontWeight: FontWeight.w700,
                     ),
                   ),
@@ -301,7 +305,7 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
   Widget _row(int index, TextStyle style, bool focused) {
     final _Item item = _items[index];
     final bool selected = item.option.id == item.section.selectedId;
-    final Color ink = focused ? Colors.black : Colors.white;
+    final Color ink = focused ? const Color(0xFF000000) : _white;
     final double icon = style.fontSize! * 1.25;
     return Semantics(
       container: true,
@@ -322,7 +326,7 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
             key: index == _index ? _focusedRow : null,
             padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
             decoration: BoxDecoration(
-              color: focused ? Colors.white : null,
+              color: focused ? _white : null,
               borderRadius: BorderRadius.circular(6),
             ),
             child: Row(
@@ -332,7 +336,11 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
                 SizedBox(
                   width: icon,
                   child: focused
-                      ? Icon(Icons.chevron_right, color: ink, size: icon)
+                      ? PlayerIcon(
+                          PlayerIconShape.chevron,
+                          color: ink,
+                          size: icon,
+                        )
                       : null,
                 ),
                 const SizedBox(width: 4),
@@ -344,7 +352,8 @@ class _TvPlayerMenuState extends State<TvPlayerMenu> {
                     style: style.copyWith(color: ink),
                   ),
                 ),
-                if (selected) Icon(Icons.check, color: ink, size: icon),
+                if (selected)
+                  PlayerIcon(PlayerIconShape.check, color: ink, size: icon),
               ],
             ),
           ),

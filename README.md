@@ -235,7 +235,7 @@ when the player closes.
 
 - [A complete app, and other players](https://github.com/astraplay-dev/astraplay/blob/main/doc/getting-started.md)
 - [Keys, pointer and Back](https://github.com/astraplay-dev/astraplay/blob/main/doc/keys.md)
-- [Labels and right-to-left locales](https://github.com/astraplay-dev/astraplay/blob/main/doc/labels-and-direction.md)
+- [Labels, font and right-to-left locales](https://github.com/astraplay-dev/astraplay/blob/main/doc/labels-and-direction.md)
 - [Known limits](https://github.com/astraplay-dev/astraplay/blob/main/doc/limits.md)
 - [Example app](https://github.com/astraplay-dev/astraplay/tree/main/example)
 

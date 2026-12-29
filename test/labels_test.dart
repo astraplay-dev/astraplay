@@ -1,4 +1,6 @@
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
+import 'package:astraplay/src/look/player_icon.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -62,7 +64,9 @@ void main() {
 
   /// Every label an icon carries for screen readers.
   Set<String> icons(WidgetTester t) => <String>{
-    for (final Icon i in t.widgetList<Icon>(find.byType(Icon)))
+    for (final PlayerIcon i in t.widgetList<PlayerIcon>(
+      find.byType(PlayerIcon),
+    ))
       ?i.semanticLabel,
   };
 
@@ -104,7 +108,9 @@ void main() {
       await t.pump();
       expect(icons(t), expected.take(6).toSet());
       expect(
-        t.widgetList<Tooltip>(find.byType(Tooltip)).map((x) => x.message),
+        t
+            .widgetList<RawTooltip>(find.byType(RawTooltip))
+            .map((x) => x.semanticsTooltip),
         <String>[expected[0], expected[1], expected[2], expected[3]],
       );
       await h.pause();
@@ -142,7 +148,7 @@ void main() {
     await pump(t, labels: french);
     await press(t, LogicalKeyboardKey.arrowUp);
     expect(
-      t.getSemantics(find.byType(LinearProgressIndicator)),
+      t.getSemantics(find.byType(PlayerProgress)),
       isSemantics(label: 'Avancement', value: '25'),
     );
     semantics.dispose();

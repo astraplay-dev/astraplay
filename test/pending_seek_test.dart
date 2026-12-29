@@ -1,6 +1,7 @@
 import 'dart:async';
 
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
@@ -96,9 +97,8 @@ void main() {
     await settle(t);
   }
 
-  double progress(WidgetTester t) => t
-      .widget<LinearProgressIndicator>(find.byType(LinearProgressIndicator))
-      .value!;
+  double progress(WidgetTester t) =>
+      t.widget<PlayerProgress>(find.byType(PlayerProgress)).value;
 
   testWidgets('presses add up while one seek is in flight, and the bar shows '
       'the target', (t) async {

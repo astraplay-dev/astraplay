@@ -1,4 +1,7 @@
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
+import 'package:astraplay/src/look/player_icon.dart';
+import 'package:astraplay/src/look/spinner.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter/services.dart';
@@ -190,14 +193,11 @@ void main() {
       position = s(3.2);
       await pump(t);
       expect(find.text('00:12'), findsOneWidget); // 11.8 s
-      final Finder progress = find.byType(LinearProgressIndicator);
-      expect(
-        t.widget<LinearProgressIndicator>(progress).value,
-        closeTo(3.2 / 15, 1e-9),
-      );
+      final Finder progress = find.byType(PlayerProgress);
+      expect(t.widget<PlayerProgress>(progress).value, closeTo(3.2 / 15, 1e-9));
       await change(t, () => position = s(16)); // past the end
       expect(find.text('00:00'), findsOneWidget);
-      expect(t.widget<LinearProgressIndicator>(progress).value, 1);
+      expect(t.widget<PlayerProgress>(progress).value, 1);
     });
 
     for (final Duration? unknown in <Duration?>[null, Duration.zero]) {
@@ -205,7 +205,7 @@ void main() {
         position = s(3);
         duration = unknown;
         await pump(t);
-        expect(find.byType(LinearProgressIndicator), findsNothing);
+        expect(find.byType(PlayerProgress), findsNothing);
         expect(find.textContaining(':'), findsNothing);
         final double label = t.getRect(find.text('Ad')).top;
         await change(t, () => duration = s(15));
@@ -230,9 +230,9 @@ void main() {
 
     testWidgets('a spinner while loading', (t) async {
       await pump(t);
-      expect(find.byType(CircularProgressIndicator), findsNothing);
+      expect(find.byType(Spinner), findsNothing);
       await change(t, () => loading = true);
-      expect(find.byType(CircularProgressIndicator), findsOneWidget);
+      expect(find.byType(Spinner), findsOneWidget);
       expect(find.text('Ad'), findsOneWidget);
     });
 
@@ -271,10 +271,10 @@ void main() {
       expect(ringOn(t, play), isTrue);
       await press(t, ok);
       expect((toggles, paused), (1, true));
-      expect(find.byIcon(Icons.play_arrow), findsOneWidget);
+      expect(findIcon(PlayerIconShape.play), findsOneWidget);
       await press(t, LogicalKeyboardKey.enter);
       expect((toggles, paused), (2, false));
-      expect(find.byIcon(Icons.pause), findsOneWidget);
+      expect(findIcon(PlayerIconShape.pause), findsOneWidget);
       expect(skips, 0);
     });
 
@@ -667,7 +667,7 @@ void main() {
     await pump(t);
     final TestGesture mouse = await pointer(t);
     await click(t, mouse, find.text('Skip in 5'));
-    await click(t, mouse, find.byType(LinearProgressIndicator));
+    await click(t, mouse, find.byType(PlayerProgress));
     expect((skips, toggles, learns), (0, 0, 0));
     expect(ringOn(t, play), isTrue);
   });
@@ -712,13 +712,26 @@ void main() {
       expect(t.getCenter(find.text('Skip in 5')).dx > middle, ltr);
       // The buttons end where the progress bar ends.
       await change(t, () => skipIn = Duration.zero);
-      final Rect progress = t.getRect(find.byType(LinearProgressIndicator));
+      final Rect progress = t.getRect(find.byType(PlayerProgress));
       ltr
           ? expect(t.getRect(skip).right, moreOrLessEquals(progress.right))
           : expect(t.getRect(skip).left, moreOrLessEquals(progress.left));
+      // It fills from the left: the track first, then the part that was played.
       expect(
-        Directionality.of(t.element(find.byType(LinearProgressIndicator))),
-        TextDirection.ltr,
+        find.byType(PlayerProgress),
+        paints
+          ..rect(rect: Offset.zero & progress.size)
+          ..rect(
+            rect:
+                Offset.zero &
+                Size(
+                  progress.width *
+                      t
+                          .widget<PlayerProgress>(find.byType(PlayerProgress))
+                          .value,
+                  PlayerProgress.height,
+                ),
+          ),
       );
     });
   }
@@ -742,7 +755,7 @@ void main() {
           play,
           find.text('Ad 12 of 12'),
           find.text('1:00:00'),
-          find.byType(CircularProgressIndicator),
+          find.byType(Spinner),
           learn,
           wait == Duration.zero ? skip : find.text('Skip in 100'),
         ]) {
@@ -752,7 +765,7 @@ void main() {
           expect(r.bottom, lessThan(size.height - 24));
         }
         expect(
-          t.getRect(find.byType(CircularProgressIndicator)).right,
+          t.getRect(find.byType(Spinner)).right,
           lessThanOrEqualTo(t.getRect(learn).left),
         );
         await t.pumpWidget(const SizedBox());

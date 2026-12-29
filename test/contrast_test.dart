@@ -2,6 +2,7 @@ import 'dart:math' as math;
 import 'dart:ui' as ui;
 
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
@@ -127,7 +128,7 @@ void main() {
           labels[text] = contrast(shown.brightest(r), behind);
         }
 
-        final Rect p = t.getRect(find.byType(LinearProgressIndicator));
+        final Rect p = t.getRect(find.byType(PlayerProgress));
         double above = 21;
         double below = 21;
         for (double x = p.left + 2; x < p.left + p.width / 4 - 2; x++) {
@@ -337,7 +338,7 @@ void main() {
           );
         }
 
-        final Rect p = t.getRect(find.byType(LinearProgressIndicator));
+        final Rect p = t.getRect(find.byType(PlayerProgress));
         final double played = waiting.luminance(p.left + 4, p.center.dy);
         final double rest = waiting.luminance(p.right - 4, p.center.dy);
         expect(contrast(played, rest), greaterThanOrEqualTo(3));

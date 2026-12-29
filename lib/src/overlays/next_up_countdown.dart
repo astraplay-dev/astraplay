@@ -1,11 +1,12 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../controls/playback_handle.dart';
 import '../controls/player_focus.dart';
 import '../controls/player_labels.dart';
+import '../look/player_icon.dart';
 import 'overlay_pill.dart';
 
 /// Counts down to the next video.
@@ -193,7 +194,7 @@ class _TvNextUpCountdownState extends State<TvNextUpCountdown> {
         focused: focused,
         onTap: () => _finish(widget.onPlayNext),
         children: <Widget>[
-          Icon(Icons.play_arrow, semanticLabel: labels.playNow),
+          PlayerIcon(PlayerIconShape.play, semanticLabel: labels.playNow),
           Flexible(
             child: Text(
               widget.title,
@@ -209,7 +210,10 @@ class _TvNextUpCountdownState extends State<TvNextUpCountdown> {
             onTap: _cancel,
             child: Padding(
               padding: const EdgeInsets.all(8),
-              child: Icon(Icons.close, semanticLabel: labels.cancel),
+              child: PlayerIcon(
+                PlayerIconShape.close,
+                semanticLabel: labels.cancel,
+              ),
             ),
           ),
         ],

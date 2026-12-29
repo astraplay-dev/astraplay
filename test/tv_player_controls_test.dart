@@ -1,10 +1,12 @@
 import 'package:astraplay/astraplay.dart';
+import 'package:astraplay/src/controls/controls_bar.dart';
+import 'package:astraplay/src/look/player_icon.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import 'support.dart' show Remote;
+import 'support.dart' show Remote, findIcon;
 
 base class FakeHandle extends TvPlaybackHandle with ChangeNotifier {
   @override
@@ -191,10 +193,10 @@ void main() {
     expect(h.position, const Duration(seconds: 40));
   });
 
-  for (final (int seconds, IconData back, IconData forward)
-      in <(int, IconData, IconData)>[
-        (10, Icons.replay_10, Icons.forward_10),
-        (30, Icons.fast_rewind, Icons.fast_forward),
+  for (final (int seconds, PlayerIconShape back, PlayerIconShape forward)
+      in <(int, PlayerIconShape, PlayerIconShape)>[
+        (10, PlayerIconShape.back10, PlayerIconShape.forward10),
+        (30, PlayerIconShape.rewind, PlayerIconShape.forward),
       ]) {
     testWidgets('a step of $seconds s has its icons', (t) async {
       await t.pumpWidget(
@@ -209,8 +211,8 @@ void main() {
       await t.pump();
       await t.sendKeyEvent(LogicalKeyboardKey.arrowUp);
       await t.pump();
-      expect(find.byIcon(back), findsOneWidget);
-      expect(find.byIcon(forward), findsOneWidget);
+      expect(findIcon(back), findsOneWidget);
+      expect(findIcon(forward), findsOneWidget);
     });
   }
 
@@ -238,7 +240,7 @@ void main() {
 
       // The first rectangle is the track, the second the filled part.
       expect(
-        find.byType(LinearProgressIndicator),
+        find.byType(PlayerProgress),
         paints
           ..rect(color: const Color(0xFF8C8C8C))
           ..rect(color: Colors.white),
@@ -346,7 +348,7 @@ void main() {
 
     // 30 s of 2 min: the first quarter, from the left, is filled. The first
     // rectangle painted is the track, the second the filled part.
-    final progress = find.byType(LinearProgressIndicator);
+    final progress = find.byType(PlayerProgress);
     final size = t.getSize(progress);
     expect(
       progress,

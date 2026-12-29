@@ -1,12 +1,14 @@
 import 'dart:math' as math;
 
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/widgets.dart';
 
+import '../look/player_icon.dart';
+import '../look/player_text.dart';
+import '../look/round_button.dart';
 import '../thumbnails/seek_thumbnail.dart';
 import '../thumbnails/thumbnail_track.dart';
 import 'playback_handle.dart';
-import 'player_focus.dart';
 import 'player_labels.dart';
 
 /// The room left at both sides of a player [width] wide: 48, or less if it is
@@ -212,7 +214,7 @@ class ControlsBar extends StatelessWidget {
       fit: BoxFit.scaleDown,
       child: Text(
         formatTime(d),
-        style: const TextStyle(color: Colors.white, fontSize: 24),
+        style: playerTextStyle(context).copyWith(fontSize: 24),
       ),
     );
 
@@ -220,105 +222,96 @@ class ControlsBar extends StatelessWidget {
     // buttons stay out of the focus order and cannot trap focus.
     Widget button(
       String key,
-      IconData icon,
+      PlayerIconShape icon,
       String label,
       VoidCallback onTap,
     ) => ExcludeFocus(
-      child: IconButton(
+      child: RoundButton(
         key: ValueKey<String>(key),
         tooltip: pointer ? label : null,
-        iconSize: math.max(24, side),
-        color: Colors.white,
-        hoverColor: pointer ? Colors.white24 : Colors.transparent,
-        icon: Icon(icon, semanticLabel: label),
-        onPressed: onTap,
+        size: math.max(24, side),
+        lightsUp: pointer,
+        icon: PlayerIcon(icon, semanticLabel: label),
+        onTap: onTap,
       ),
     );
 
     final bool tenSeconds = seekStep == const Duration(seconds: 10);
 
-    final TextStyle text = tvTextStyle(context, color: Colors.white);
-    final TooltipThemeData tooltips = TooltipThemeData(
-      textStyle: text.copyWith(fontSize: math.max(20, text.fontSize!)),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(
-        color: const Color(0xF0181818),
-        borderRadius: BorderRadius.circular(6),
-      ),
-      preferBelow: false,
-    );
-
     // Media controls read left to right in every locale.
     return Directionality(
       textDirection: TextDirection.ltr,
-      child: TooltipTheme(
-        data: tooltips,
-        child: CustomPaint(
-          painter: const BarScrim(),
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(side, BarScrim.top, side, 36),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: <Widget>[
-                PlayerProgress(
-                  position: position,
-                  duration: handle.duration,
-                  label: labels.progress,
-                ),
-                const SizedBox(height: 12),
-                Row(
-                  children: <Widget>[
-                    Expanded(
-                      child: Align(
-                        alignment: Alignment.centerLeft,
-                        child: time(position),
-                      ),
+      child: CustomPaint(
+        painter: const BarScrim(),
+        child: Padding(
+          padding: EdgeInsets.fromLTRB(side, BarScrim.top, side, 36),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: <Widget>[
+              PlayerProgress(
+                position: position,
+                duration: handle.duration,
+                label: labels.progress,
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: <Widget>[
+                  Expanded(
+                    child: Align(
+                      alignment: Alignment.centerLeft,
+                      child: time(position),
                     ),
-                    button(
-                      'tv-controls-rewind',
-                      tenSeconds ? Icons.replay_10 : Icons.fast_rewind,
-                      labels.rewind,
-                      () => onSeek(-seekStep),
+                  ),
+                  button(
+                    'tv-controls-rewind',
+                    tenSeconds
+                        ? PlayerIconShape.back10
+                        : PlayerIconShape.rewind,
+                    labels.rewind,
+                    () => onSeek(-seekStep),
+                  ),
+                  ListenableBuilder(
+                    listenable: focus,
+                    builder: (BuildContext context, Widget? button) => OkRing(
+                      key: const ValueKey<String>('tv-controls-ring'),
+                      shown: focus.hasPrimaryFocus,
+                      child: button!,
                     ),
-                    ListenableBuilder(
-                      listenable: focus,
-                      builder: (BuildContext context, Widget? button) => OkRing(
-                        key: const ValueKey<String>('tv-controls-ring'),
-                        shown: focus.hasPrimaryFocus,
-                        child: button!,
-                      ),
-                      child: button(
-                        'tv-controls-playpause',
-                        handle.isPlaying ? Icons.pause : Icons.play_arrow,
-                        handle.isPlaying ? labels.pause : labels.play,
-                        onToggle,
-                      ),
+                    child: button(
+                      'tv-controls-playpause',
+                      handle.isPlaying
+                          ? PlayerIconShape.pause
+                          : PlayerIconShape.play,
+                      handle.isPlaying ? labels.pause : labels.play,
+                      onToggle,
                     ),
-                    button(
-                      'tv-controls-forward',
-                      tenSeconds ? Icons.forward_10 : Icons.fast_forward,
-                      labels.forward,
-                      () => onSeek(seekStep),
+                  ),
+                  button(
+                    'tv-controls-forward',
+                    tenSeconds
+                        ? PlayerIconShape.forward10
+                        : PlayerIconShape.forward,
+                    labels.forward,
+                    () => onSeek(seekStep),
+                  ),
+                  Expanded(
+                    child: Row(
+                      mainAxisAlignment: MainAxisAlignment.end,
+                      children: <Widget>[
+                        Flexible(child: time(handle.duration)),
+                        if (onMenu != null)
+                          button(
+                            'tv-controls-menu',
+                            PlayerIconShape.settings,
+                            labels.settings,
+                            onMenu!,
+                          ),
+                      ],
                     ),
-                    Expanded(
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        children: <Widget>[
-                          Flexible(child: time(handle.duration)),
-                          if (onMenu != null)
-                            button(
-                              'tv-controls-menu',
-                              Icons.settings,
-                              labels.settings,
-                              onMenu!,
-                            ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ],
-            ),
+                  ),
+                ],
+              ),
+            ],
           ),
         ),
       ),
@@ -349,22 +342,45 @@ class PlayerProgress extends StatelessWidget {
   /// The text for screen readers.
   final String label;
 
+  /// How far playback is, from 0 to 1.
+  double get value => _fraction(position, duration);
+
   @override
-  Widget build(BuildContext context) => Directionality(
-    textDirection: TextDirection.ltr,
+  Widget build(BuildContext context) => Semantics(
     // Without a container this would label the whole player.
-    child: Semantics(
-      container: true,
-      child: LinearProgressIndicator(
-        value: _fraction(position, duration),
-        minHeight: height,
-        // Fixed, as the bar is dark under every theme.
-        color: Colors.white,
-        backgroundColor: const Color(0xFF8C8C8C),
-        semanticsLabel: label,
-      ),
+    container: true,
+    label: label,
+    role: SemanticsRole.progressBar,
+    minValue: '0',
+    maxValue: '100',
+    value: '${(value * 100).round()}',
+    child: CustomPaint(
+      size: const Size(double.infinity, height),
+      painter: _ProgressPainter(value),
     ),
   );
+}
+
+class _ProgressPainter extends CustomPainter {
+  const _ProgressPainter(this.value);
+
+  final double value;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    canvas.drawRect(
+      Offset.zero & size,
+      Paint()..color = const Color(0xFF8C8C8C),
+    );
+    if (value <= 0) return;
+    canvas.drawRect(
+      Offset.zero & Size(size.width * value, size.height),
+      Paint()..color = const Color(0xFFFFFFFF),
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ProgressPainter old) => old.value != value;
 }
 
 /// The ring around a round button that shows that OK goes to it. Not part of
@@ -385,7 +401,7 @@ class OkRing extends StatelessWidget {
     decoration: ShapeDecoration(
       shape: CircleBorder(
         side: shown
-            ? const BorderSide(width: 4, color: Colors.white)
+            ? const BorderSide(width: 4, color: Color(0xFFFFFFFF))
             : BorderSide.none,
       ),
     ),

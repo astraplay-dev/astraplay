@@ -1,6 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 import 'held_keys.dart';
@@ -347,13 +347,3 @@ class _TakesPlayerFocusState extends State<TakesPlayerFocus> {
     ),
   );
 }
-
-/// Text for the menu and the overlays, sized to be read from the sofa: 3% of
-/// the screen height, but at least 16 and at most 32.
-TextStyle tvTextStyle(BuildContext context, {required Color color}) =>
-    (Theme.of(context).textTheme.titleMedium ?? const TextStyle()).copyWith(
-      color: color,
-      fontSize: (MediaQuery.sizeOf(context).height * 0.03).clamp(16.0, 32.0),
-      height: 1.25,
-      decoration: TextDecoration.none,
-    );

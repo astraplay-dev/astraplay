@@ -1,3 +1,24 @@
+## 0.1.1
+
+The controls no longer use Flutter's Material library.
+
+### Fixed
+
+- Texts now have the font of the text around the player. An app on the
+  `material_ui` package saw them in the default font.
+
+### Changed
+
+- The package draws its own icons, buttons, tooltips and progress bar. Sizes and
+  colours are the same; the icons differ a little. An app without Material's icon
+  font shows them too.
+- A player that is not inside a `Scaffold`, `Material` or `DefaultTextStyle` has
+  the default font instead of the theme's. Put a `DefaultTextStyle` with your
+  font around it.
+- Your own `overlays` no longer get a `Material` from the controls. One that
+  needs it, such as an `IconButton`, and that is not inside a `Scaffold`, must
+  bring its own.
+
 ## 0.1.0
 
 First release: player controls for Flutter TV apps, driven by a remote.

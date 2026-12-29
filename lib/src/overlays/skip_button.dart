@@ -1,9 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 
 import '../controls/playback_handle.dart';
 import '../controls/player_focus.dart';
 import '../controls/seek_tracker.dart';
+import '../look/player_icon.dart';
 import 'overlay_pill.dart';
 
 /// A button that skips a part of the video, such as the intro. It is visible
@@ -171,7 +172,7 @@ class _TvSkipButtonState extends State<TvSkipButton> {
                   overflow: TextOverflow.ellipsis,
                 ),
               ),
-              const Icon(Icons.skip_next),
+              const PlayerIcon(PlayerIconShape.next),
             ],
           ),
         )
